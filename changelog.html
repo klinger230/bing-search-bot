@@ -469,6 +469,7 @@
       <span data-i18n="footer_back">Quer voltar para a página inicial?</span>
       <a href="index.html" data-i18n="footer_link">Voltar ao início →</a>
     </p>
+    <p style="margin-top: 0.75rem; color: var(--text-muted); font-size: 0.86rem;" title="Total de visitas ao site">👁️ Visitas: <strong id="visit-count" style="color: var(--text-main);">…</strong></p>
   </footer>
 
   <script>
@@ -1373,6 +1374,38 @@
       window.addEventListener("resize", syncTrackHeight);
 
       applyLanguage(true);
+    })();
+  </script>
+
+  <!-- Contador de visitas (total do site, compartilhado entre index, FAQ e Changelog) -->
+  <script>
+    (function () {
+      var el = document.getElementById('visit-count');
+      if (!el) return;
+      var API = 'https://abacus.jasoncameron.dev';
+      var NS = 'bing-search-bot';
+      var KEY = 'site-visits';
+      var counted = null;
+      try { counted = sessionStorage.getItem('bing-search-counted'); } catch (e) {}
+      // Conta 1 vez por sessão: a 1ª página visitada usa /hit, as outras só leem com /get.
+      var url = counted ? API + '/get/' + NS + '/' + KEY : API + '/hit/' + NS + '/' + KEY;
+      function show(n) { el.textContent = Number(n).toLocaleString('pt-BR'); }
+      function localFallback() {
+        try {
+          var k = 'bing-search-visits-local';
+          var v = parseInt(localStorage.getItem(k) || '0', 10) || 0;
+          if (!counted) { v += 1; localStorage.setItem(k, String(v)); }
+          show(v);
+        } catch (e) { el.textContent = '—'; }
+      }
+      fetch(url)
+        .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+        .then(function (d) {
+          if (typeof d.value !== 'number') throw new Error('Resposta inválida');
+          try { sessionStorage.setItem('bing-search-counted', '1'); } catch (e) {}
+          show(d.value);
+        })
+        .catch(function () { localFallback(); });
     })();
   </script>
 </body>
