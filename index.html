@@ -2926,6 +2926,8 @@ applyBannerStatus('LOTADO');
 
     onAuthStateChanged(auth, (user) => {
       isAdmin = Boolean(user && user.uid === ADMIN_UID);
+      const keyLabel = document.getElementById("status-key-label");
+      if (keyLabel) { keyLabel.classList.toggle("hidden", !isAdmin); keyLabel.classList.toggle("inline-flex", isAdmin); }
       if (isAdmin) {
         lockedBar.style.display = "none";
         loginForm.classList.remove("active");
