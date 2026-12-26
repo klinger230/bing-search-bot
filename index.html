@@ -3114,7 +3114,7 @@ applyBannerStatus('LOTADO');
         if (typeof window.setBannerStatusFromFirestore === "function") {
           const tagMaisRecente = cachedDocs[0].data?.tag;
           if (tagMaisRecente) {
-            window.setBannerStatusFromFirestore(tagMaisRecente);
+            window.setBannerStatusFromFirestore('LOTADO');
           }
         }
         latestAvisoId = cachedDocs[0].id;
