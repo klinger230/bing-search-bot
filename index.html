@@ -1581,6 +1581,8 @@
       }
 
       window.setBannerStatusFromFirestore = function (status) {
+        // Escolha manual na chavinha manda: o aviso do Firestore não desfaz.
+        try { if (localStorage.getItem('bingsearch_banner_manual') === '1') return; } catch (e) {}
         if (status && BANNER_STATES[status]) {
           applyBannerStatus(status);
         }
@@ -2326,7 +2328,10 @@
 
         const statusSelect = document.getElementById('status-key-select');
         if (statusSelect) {
-          statusSelect.addEventListener('change', (ev) => applyBannerStatus(ev.target.value));
+          statusSelect.addEventListener('change', (ev) => {
+            try { localStorage.setItem('bingsearch_banner_manual', '1'); } catch (e) {}
+            applyBannerStatus(ev.target.value);
+          });
         }
 
         const regionSelect = document.getElementById('sim-region-select');
